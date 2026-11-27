@@ -24,7 +24,7 @@ def smooth(pts, n=6):
 
 FACE = smooth([(0, -255), (115, -242), (180, -195), (203, -115), (206, -30), (198, 50), (183, 118), (158, 178), (112, 230), (55, 262), (0, 270), (-55, 262), (-112, 230), (-158, 178), (-183, 118), (-198, 50), (-206, -30), (-203, -115), (-180, -195), (-115, -242)])
 
-def head(size, expr="smile", mouth=None, blink=False):
+def head(size, expr="smile", mouth=None, blink=False, brow=0, look=(0, 0)):
     S = 2; Wd = 700 * S; Hd = 760 * S
     im = Image.new("RGBA", (Wd, Hd), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     cx, cy, s = Wd / 2, Hd / 2 + 40 * S, S
@@ -47,13 +47,19 @@ def head(size, expr="smile", mouth=None, blink=False):
     b.polygon([P(-78, 108), P(-30, 92), P(0, 98), P(30, 92), P(78, 108), P(60, 125), P(0, 118), P(-60, 125)], fill=(98, 94, 96, 235))
     bd = bd.filter(ImageFilter.GaussianBlur(2.5 * s)); im.alpha_composite(bd); d = ImageDraw.Draw(im)
     if mouth is not None and mouth > 0.04:
-        o = 8 + 44 * mouth
-        d.rounded_rectangle((cx - 46 * s, cy + 140 * s, cx + 46 * s, cy + (140 + o) * s), radius=int(min(22, o / 2) * s), fill=MOUTH)
-        if o > 22: d.rectangle((cx - 34 * s, cy + 140 * s, cx + 34 * s, cy + 150 * s), fill=(240, 236, 230))
-        d.line([P(-48, 140), P(48, 140)], fill=LIP_U, width=int(8 * s))
-        d.arc((cx - 48 * s, cy + (126 + o) * s, cx + 48 * s, cy + (150 + o) * s), 20, 160, fill=LIP_L, width=int(7 * s))
+        o = 6 + 26 * mouth; wm = 40 if expr != "surprised" else 30
+        d.rounded_rectangle((cx - wm * s, cy + 140 * s, cx + wm * s, cy + (140 + o) * s), radius=int(min(18, o / 2) * s), fill=MOUTH)
+        if o > 18: d.rectangle((cx - (wm - 10) * s, cy + 140 * s, cx + (wm - 10) * s, cy + 147 * s), fill=(240, 236, 230))
+        d.line([P(-wm - 2, 140), P(wm + 2, 140)], fill=LIP_U, width=int(8 * s))
+        d.arc((cx - (wm + 2) * s, cy + (126 + o) * s, cx + (wm + 2) * s, cy + (150 + o) * s), 20, 160, fill=LIP_L, width=int(7 * s))
+        if expr in ("smile", "warm", "confident"):
+            for sg in (-1, 1): d.line([P(sg * (wm + 2), 140), P(sg * (wm + 14), 130)], fill=LIP_U, width=int(7 * s))
+        elif expr in ("concerned", "serious", "shake"):
+            for sg in (-1, 1): d.line([P(sg * (wm + 2), 140), P(sg * (wm + 12), 147)], fill=LIP_U, width=int(7 * s))
     elif expr == "surprised":
         E(-30, 140, 30, 205, fill=MOUTH); d.arc((cx - 30 * s, cy + 140 * s, cx + 30 * s, cy + 205 * s), 0, 360, fill=LIP_L, width=int(7 * s))
+    elif expr in ("concerned", "shake"):
+        d.arc((cx - 46 * s, cy + 146 * s, cx + 46 * s, cy + 190 * s), 200, 340, fill=LIP_U, width=int(10 * s))
     elif expr in ("serious", "think"):
         d.line([P(-52, 150), P(52, 146 if expr == "serious" else 140)], fill=LIP_U, width=int(11 * s))
         d.line([P(-40, 160), P(40, 160)], fill=LIP_L, width=int(8 * s))
@@ -61,7 +67,7 @@ def head(size, expr="smile", mouth=None, blink=False):
         d.rounded_rectangle((cx - 48 * s, cy + 136 * s, cx + 48 * s, cy + 186 * s), radius=int(22 * s), fill=MOUTH)
         d.rectangle((cx - 36 * s, cy + 136 * s, cx + 36 * s, cy + 150 * s), fill=(240, 236, 230))
         d.line([P(-50, 140), P(50, 140)], fill=LIP_U, width=int(8 * s))
-    else:
+    else:  # smile / warm / confident
         d.chord((cx - 62 * s, cy + 105 * s, cx + 62 * s, cy + 175 * s), 15, 165, fill=MOUTH)
         d.chord((cx - 52 * s, cy + 112 * s, cx + 52 * s, cy + 160 * s), 15, 165, fill=(240, 236, 230))
         d.arc((cx - 66 * s, cy + 100 * s, cx + 66 * s, cy + 182 * s), 15, 165, fill=LIP_L, width=int(8 * s))
@@ -70,16 +76,16 @@ def head(size, expr="smile", mouth=None, blink=False):
     d.arc((cx - 34 * s, cy + 45 * s, cx + 34 * s, cy + 92 * s), 10, 170, fill=SKIN_SH, width=int(8 * s))
     for sg in (-1, 1): E(sg * 20 - 9, 68, sg * 20 + 9, 82, fill=(150, 98, 82))
     E(-12, 40, 12, 60, fill=SKIN_HI)
-    lift = {"surprised": 14, "smile": 0, "talk": 2, "serious": -4, "think": 0}.get(expr, 0)
+    lift = {"surprised": 16, "smile": 0, "warm": 2, "confident": 4, "talk": 2, "serious": -4, "think": 0, "concerned": 6, "shake": -2}.get(expr, 0) + brow
     for sg in (-1, 1):
         ex, ey = sg * 85, -22
-        open_ = 1.25 if expr == "surprised" else (0.8 if expr == "smile" else 1.0)
+        open_ = 1.25 if expr == "surprised" else (0.8 if expr in ("smile", "warm") else 1.0)
         eye = smooth([(ex - 46, ey + 2), (ex - 15, ey - 20 * open_), (ex + 22, ey - 18 * open_), (ex + 46, ey), (ex + 15, ey + 15 * open_), (ex - 20, ey + 14 * open_)], 5)
         if blink:
             d.line([P(ex - 44, ey + 4), P(ex + 44, ey + 4)], fill=INK, width=int(7 * s))
             continue
         poly(d, eye, cx, cy, s, (246, 244, 240))
-        ix = 8 if expr == "think" else 0; iy = -5 if expr == "think" else 0
+        ix = (10 if expr == "think" else 0) + look[0]; iy = (-7 if expr == "think" else 0) + look[1]
         mask = Image.new("L", im.size, 0); ImageDraw.Draw(mask).polygon([P(*p) for p in eye], fill=255)
         ir = Image.new("RGBA", im.size, (0, 0, 0, 0)); idr = ImageDraw.Draw(ir)
         idr.ellipse((cx + (ex - 19 + ix) * s, cy + (ey - 19 + iy) * s, cx + (ex + 19 + ix) * s, cy + (ey + 19 + iy) * s), fill=IRIS)
@@ -92,7 +98,7 @@ def head(size, expr="smile", mouth=None, blink=False):
             d.line([P(ex + sg * 52, ey + 4 + k * 10), P(ex + sg * 70, ey - 4 + k * 18)], fill=SKIN_SH, width=int(4 * s))
     for sg in (-1, 1):
         rl = 16 if (expr == "think" and sg == 1) else 0
-        inner = {"serious": 10, "think": 0}.get(expr, 0)
+        inner = {"serious": 10, "think": 0, "concerned": -14, "shake": 6}.get(expr, 0)
         by = -78 - lift - rl
         poly(d, [(sg * 38, by + 8 + inner), (sg * 70, by - 6), (sg * 118, by - 4), (sg * 138, by + 8), (sg * 112, by + 6), (sg * 70, by + 10), (sg * 40, by + 20 + inner)], cx, cy, s, HAIR_D)
     for sg in (-1, 1):

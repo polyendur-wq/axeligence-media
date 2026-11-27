@@ -36,13 +36,31 @@ def mouth_at(t):
 
 # ---------- Sam parts (cached) ----------
 _hc = {}
+# blinks every 3-5 s (irregular), plus a little brow life
+_BL = []
+_acc = 1.1
+for _k in range(40):
+    _BL.append(_acc); _acc += (3.2, 4.4, 3.7, 4.9, 3.4, 4.1)[_k % 6]
+def blinking(t): return any(0 <= t - b < 0.13 for b in _BL)
 def head(size, expr, t, blink_ok=True):
     mo = mouth_at(t); q = round(mo * 5) / 5
-    blink = blink_ok and (t % 3.7) < 0.12
-    key = (size, expr, q, blink)
+    blink = blink_ok and blinking(t)
+    br = 4 if (mo > 0.75 and expr not in ("serious", "concerned")) else 0  # brows lift on stressed words
+    key = (size, expr, q, blink, br)
     if key not in _hc:
-        _hc[key] = L.head(size, expr, mouth=(q if q > 0 else None) if expr in ("smile", "talk", "serious", "surprised") else None, blink=blink)
+        _hc[key] = L.head(size, expr, mouth=(q if q > 0 else None), blink=blink, brow=br)
     return _hc[key]
+def head_pose(expr, t, lt):
+    """Small life: tilt (deg) and x/y offset. 'confident' nods, 'shake' shakes the head."""
+    ang = 2.2 * math.sin(t * 0.9) + 1.2 * math.sin(t * 2.3)
+    dx = 0; dy = 4 * math.sin(t * 1.7)
+    if expr == "think": ang += 5
+    if expr in ("confident", "warm") and lt < 1.2: dy += 14 * math.sin(lt * 10) * (1 - lt / 1.2)
+    if expr == "shake" and lt < 1.4: dx += 16 * math.sin(lt * 14) * (1 - lt / 1.4)
+    return ang, dx, dy
+def posed(hd, expr, t, lt):
+    ang, dx, dy = head_pose(expr, t, lt)
+    return hd.rotate(ang, resample=Image.BICUBIC, center=(hd.width / 2, hd.height * 0.8)), dx, dy
 _bc = {}
 def body(size):
     if size not in _bc: _bc[size] = L.body(size)
@@ -60,6 +78,14 @@ def arm_wave(img, x, y, s, t):  # open palm wave beside Sam (no single finger)
         fx = hx - 26 * s + k * 17 * s
         d.rounded_rectangle((fx - 7 * s, hy - 78 * s, fx + 7 * s, hy - 26 * s), radius=int(7 * s), fill=L.SKIN)
     d.rounded_rectangle((hx + 26 * s, hy - 40 * s, hx + 44 * s, hy - 4 * s), radius=int(8 * s), fill=L.SKIN)
+
+def thumbs_up(img, x, y, s, t):
+    d = ImageDraw.Draw(img)
+    hx, hy = x + 60 * s, y - 170 * s
+    d.line([(x, y), (x + 50 * s, y - 70 * s), (hx, hy + 40 * s)], fill=(28, 29, 34), width=int(46 * s), joint="curve")
+    d.rounded_rectangle((hx - 40 * s, hy - 20 * s, hx + 40 * s, hy + 50 * s), radius=int(20 * s), fill=L.SKIN)  # fist
+    for k in range(3): d.line([(hx - 32 * s, hy + k * 18 * s), (hx + 20 * s, hy + k * 18 * s)], fill=L.SKIN_SH, width=int(4 * s))
+    d.rounded_rectangle((hx - 40 * s, hy - 75 * s, hx - 12 * s, hy), radius=int(13 * s), fill=L.SKIN)  # thumb up
 
 # ---------- shared drawing helpers ----------
 def layer(): return Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -163,15 +189,15 @@ def frame_box(img, draw_fn, t, lt, zoom=0.04):
     S2 = S.resize((int(W * z), int(1260 * z)), Image.BICUBIC)
     S2 = S2.crop(((S2.width - W) // 2, (S2.height - 1260) // 2, (S2.width - W) // 2 + W, (S2.height - 1260) // 2 + 1260))
     img.alpha_composite(S2, (0, 270))
-def sam_inset(img, t, expr="talk"):
+def sam_inset(img, t, expr="talk", lt=1.0):
     cx, cy, r = 905, 1385, 128
     lay = layer(); d = ImageDraw.Draw(lay)
     d.ellipse((cx - r - 8, cy - r - 8, cx + r + 8, cy + r + 8), fill=ACCENT + (255,))
     d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=NAVY2 + (255,))
-    hd = head(0.42, expr, t); bd = body(0.5)
+    hd, hdx, hdy = posed(head(0.42, expr, t), expr, t, lt); bd = body(0.5)
     inner = Image.new("RGBA", (2 * r, 2 * r), (0, 0, 0, 0))
     inner.alpha_composite(bd, (r - bd.width // 2, int(r * 1.22)))
-    inner.alpha_composite(hd, (r - hd.width // 2, int(r * 0.05)))
+    inner.alpha_composite(hd, (int(r - hd.width // 2 + hdx * 0.4), int(r * 0.05 + hdy * 0.4)))
     mask = Image.new("L", (2 * r, 2 * r), 0); ImageDraw.Draw(mask).ellipse((0, 0, 2 * r - 1, 2 * r - 1), fill=255)
     lay.paste(inner, (cx - r, cy - r), Image.composite(inner.getchannel("A"), Image.new("L", inner.size, 0), mask))
     img.alpha_composite(lay)
@@ -193,14 +219,15 @@ def desk_bg():
     d.rounded_rectangle((170, yb + 210, 240, yb + 260), radius=10, fill=(148, 163, 184))
     d.rounded_rectangle((500, yb + 90, 780, yb + 170), radius=26, fill=(30, 58, 138))
     _desk["d"] = P; return P
-def sam_desk(img, t, lt, expr="talk", wave=False, screen=True, top=None):
+def sam_desk(img, t, lt, expr="talk", wave=False, screen=True, top=None, thumb=False):
     S = Image.new("RGBA", (W, 1260), (0, 0, 0, 0)); d = ImageDraw.Draw(S)
     if screen:
         L.chart_screen(d, (90, 60, 990, 400), t=t * 2)
-    bd = body(0.82); hd = head(0.6, expr, t)
+    bd = body(0.82); hd, hdx, hdy = posed(head(0.6, expr, t), expr, t, lt)
     S.alpha_composite(bd, (W // 2 - bd.width // 2, 640))
-    S.alpha_composite(hd, (W // 2 - hd.width // 2, 330))
+    S.alpha_composite(hd, (int(W // 2 - hd.width // 2 + hdx), int(330 + hdy)))
     if wave: arm_wave(S, W // 2 + 200, 820, 1.0, t)
+    if thumb: thumbs_up(S, W // 2 + 200, 860, 1.0, t)
     S.alpha_composite(desk_bg())
     img.alpha_composite(S, (0, 270))
     if top: top(img, t, lt)
@@ -208,9 +235,9 @@ def sam_close(img, t, lt, expr="talk"):
     S = Image.new("RGBA", (W, 1260), (0, 0, 0, 0))
     g = Image.radial_gradient("L").resize((1600, 1600)).point(lambda v: int(120 * max(0, 1 - v / 128) ** 1.5))
     S.paste(Image.new("RGBA", (1600, 1600), BLUE + (255,)), (W // 2 - 800, -350), g)
-    bd = body(1.35); hd = head(1.02, expr, t)
+    bd = body(1.35); hd, hdx, hdy = posed(head(1.02, expr, t), expr, t, lt)
     S.alpha_composite(bd, (W // 2 - bd.width // 2, 905))
-    S.alpha_composite(hd, (W // 2 - hd.width // 2, 300))
+    S.alpha_composite(hd, (int(W // 2 - hd.width // 2 + hdx * 1.6), int(300 + hdy * 1.6)))
     img.alpha_composite(S, (0, 270))
 
 # ---------- captions + chrome ----------

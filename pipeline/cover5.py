@@ -29,4 +29,6 @@ def cover(kicker, lines, accent_idx, out, kbg=BLUE, kfg=WHITE, fixed=None):
 
 if __name__ == "__main__":
     cover("QUICK QUIZ", ["HOW LONG IS", "A CBP", "POLYGRAPH?"], [2], "cover-15-cbp-quiz.jpg", kbg=AMBER, kfg=(26, 26, 32))
+    cover("3 THINGS TO KNOW", ["BEFORE A", "POLICE", "POLYGRAPH"], [2], "cover-17-police-3things.jpg", fixed=130)
+    cover("REAL QUESTION", ["CAN IT READ", "YOUR", "MIND?"], [2], "cover-18-read-mind.jpg", kbg=AMBER, kfg=(26, 26, 32))
     cover("THE ONE MISTAKE", ["\"IT'S TOO", "SMALL TO", "MENTION\""], [2], "cover-16-one-mistake.jpg", kbg=RED, fixed=118)

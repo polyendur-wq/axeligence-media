@@ -51,5 +51,32 @@ def p13():
         d.text((160, yy + 6), it, font=F("Bold", 42), fill=WHITE)
     img.convert("RGB").save("post-w05p13-checklist.jpg", quality=92)
 
+def p14():
+    img, y = base("TS/SCI WITH POLYGRAPH", ["Which", "polygraph", "is yours?"], "Two common scopes (US security clearance)")
+    d = ImageDraw.Draw(img)
+    for k, (title, body, col) in enumerate([("CI scope", ["Espionage, sabotage, unauthorized", "disclosure, foreign contacts"], BLUE),
+                                            ("Full scope", ["The CI questions plus lifestyle:", "serious crime, drug use"], (124, 58, 237))]):
+        yy = y + k * 220
+        d.rounded_rectangle((70, yy, 1010, yy + 195), radius=26, fill=(23, 34, 60))
+        d.rounded_rectangle((70, yy, 90, yy + 195), radius=8, fill=col)
+        d.text((120, yy + 22), title, font=F("ExtraBold", 50), fill=WHITE)
+        for j, ln in enumerate(body): d.text((120, yy + 92 + j * 46), ln, font=F("SemiBold", 36), fill=(203, 213, 225))
+    img.convert("RGB").save("post-w06p14-clearance-scopes.jpg", quality=92)
+
+def p15():
+    img, y = base("CBP POLYGRAPH", ["About", "four hours"], "CBP's average for the whole exam", kbg=AMBER, kfg=INK)
+    d = ImageDraw.Draw(img)
+    yy = y + 40
+    d.text((70, yy), "Where the time goes", font=F("Bold", 40), fill=MUTED)
+    d.rounded_rectangle((70, yy + 70, 700, yy + 170), radius=20, fill=GREEN)
+    d.rounded_rectangle((715, yy + 70, 1010, yy + 170), radius=20, fill=ACCENT)
+    d.text((100, yy + 98), "Talking", font=F("ExtraBold", 46), fill=INK)
+    d.text((740, yy + 98), "Sensors", font=F("ExtraBold", 46), fill=INK)
+    d.text((70, yy + 210), "Most of it is the pre-test interview,", font=F("SemiBold", 40), fill=WHITE)
+    d.text((70, yy + 262), "where every question is gone over with you.", font=F("SemiBold", 40), fill=WHITE)
+    img.convert("RGB").save("post-w06p15-cbp-four-hours.jpg", quality=92)
+
 if __name__ == "__main__":
-    p12(); p13()
+    import sys
+    if "old" in sys.argv: p12(); p13()
+    p14(); p15()

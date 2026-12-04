@@ -28,7 +28,11 @@ def cover(kicker, lines, accent_idx, out, kbg=BLUE, kfg=WHITE, fixed=None):
     img.convert("RGB").save(out, quality=92)
 
 if __name__ == "__main__":
-    cover("QUICK QUIZ", ["HOW LONG IS", "A CBP", "POLYGRAPH?"], [2], "cover-15-cbp-quiz.jpg", kbg=AMBER, kfg=(26, 26, 32))
-    cover("3 THINGS TO KNOW", ["BEFORE A", "POLICE", "POLYGRAPH"], [2], "cover-17-police-3things.jpg", fixed=130)
-    cover("REAL QUESTION", ["CAN IT READ", "YOUR", "MIND?"], [2], "cover-18-read-mind.jpg", kbg=AMBER, kfg=(26, 26, 32))
-    cover("THE ONE MISTAKE", ["\"IT'S TOO", "SMALL TO", "MENTION\""], [2], "cover-16-one-mistake.jpg", kbg=RED, fixed=118)
+    import sys
+    if "old" in sys.argv:
+        cover("QUICK QUIZ", ["HOW LONG IS", "A CBP", "POLYGRAPH?"], [2], "cover-15-cbp-quiz.jpg", kbg=AMBER, kfg=(26, 26, 32))
+        cover("3 THINGS TO KNOW", ["BEFORE A", "POLICE", "POLYGRAPH"], [2], "cover-17-police-3things.jpg", fixed=130)
+        cover("REAL QUESTION", ["CAN IT READ", "YOUR", "MIND?"], [2], "cover-18-read-mind.jpg", kbg=AMBER, kfg=(26, 26, 32))
+        cover("THE ONE MISTAKE", ["\"IT'S TOO", "SMALL TO", "MENTION\""], [2], "cover-16-one-mistake.jpg", kbg=RED, fixed=118)
+    cover("QUIZ: CI OR FULL SCOPE?", ["WHICH ONE", "ASKS ABOUT", "DRUG USE?"], [2], "cover-19-clearance-quiz.jpg", kbg=AMBER, kfg=(26, 26, 32), fixed=122)
+    cover("STEP BY STEP", ["INSIDE THE", "POLYGRAPH", "ROOM"], [2], "cover-20-step-by-step.jpg", fixed=130)

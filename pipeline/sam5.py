@@ -54,7 +54,11 @@ def head_pose(expr, t, lt):
     """Small life: tilt (deg) and x/y offset. 'confident' nods, 'shake' shakes the head."""
     ang = 2.2 * math.sin(t * 0.9) + 1.2 * math.sin(t * 2.3)
     dx = 0; dy = 4 * math.sin(t * 1.7)
-    if expr == "think": ang += 5
+    if expr == "think": ang += 6
+    elif expr == "concerned": ang -= 4
+    elif expr in ("smile", "warm"): ang += 2.5
+    elif expr == "serious": ang *= 0.4; dy *= 0.4  # steady
+    elif expr == "surprised" and lt < 0.6: dy -= 12 * (1 - lt / 0.6)  # head pulls back
     if expr in ("confident", "warm") and lt < 1.2: dy += 14 * math.sin(lt * 10) * (1 - lt / 1.2)
     if expr == "shake" and lt < 1.4: dx += 16 * math.sin(lt * 14) * (1 - lt / 1.4)
     return ang, dx, dy

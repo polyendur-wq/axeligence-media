@@ -1,1 +1,13 @@
 __pycache__/
+
+# render scratch (reproducible)
+pipeline/bed*.wav
+pipeline/v*.wav
+pipeline/v*.mp3
+pipeline/*_stills.png
+pipeline/*_one.png
+pipeline/*_video*.mp4
+pipeline/*.log
+pipeline/cover-*.jpg
+pipeline/post-*.jpg
+pipeline/compare-*.jpg

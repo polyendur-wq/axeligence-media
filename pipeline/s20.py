@@ -6,7 +6,7 @@ from s15 import table_scene, speech, chip
 from s17 import ill, intro, cta, form
 from s18 import chair
 
-VOICE = "v20.raw"; TOTAL = 36.4
+VOICE = "v20.raw"; TOTAL = 37.5  # voice 36.0 s + 1.5 s hold (re-rendered 11 Dec)
 DARK = (22, 33, 58)
 
 def steps_bar(S, n, u=1.0):

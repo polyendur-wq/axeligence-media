@@ -6,7 +6,7 @@ from sam5 import *
 from s15 import speech, chip
 from s17 import ill, intro, cta
 
-VOICE = "v19.raw"; TOTAL = 38.9
+VOICE = "v19.raw"; TOTAL = 40.0  # voice 38.48 s + 1.5 s hold (re-rendered 11 Dec, end-clipping fix)
 DARK = (22, 33, 58)
 
 def scope_card(S, x, y, title, sub, col, u, w=440, h=300):

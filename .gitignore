@@ -11,3 +11,4 @@ pipeline/*.log
 pipeline/cover-*.jpg
 pipeline/post-*.jpg
 pipeline/compare-*.jpg
+pipeline/faces*.png

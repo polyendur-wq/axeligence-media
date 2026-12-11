@@ -76,7 +76,16 @@ def p15():
     d.text((70, yy + 262), "where every question is gone over with you.", font=F("SemiBold", 40), fill=WHITE)
     img.convert("RGB").save("post-w06p15-cbp-four-hours.jpg", quality=92)
 
+def p17():
+    img, y = base("AFTER A FAILED POLYGRAPH", ["\"It's over.\"", "Not always."], "What often helps, calmly and in writing", kbg=AMBER, kfg=INK)
+    d = ImageDraw.Draw(img)
+    for k, it in enumerate(["Ask for the result and reasons in writing", "Ask about a review, appeal or retest", "Note the deadline", "Write down what happened, today"]):
+        yy = y + k * 118
+        d.rounded_rectangle((70, yy, 1010, yy + 100), radius=24, fill=(23, 34, 60))
+        badge(d, 125, yy + 50, True, 26); d.text((170, yy + 26), it, font=F("Bold", 40), fill=WHITE)
+    img.convert("RGB").save("post-w07p17-failed-not-over.jpg", quality=92)
+
 if __name__ == "__main__":
     import sys
-    if "old" in sys.argv: p12(); p13()
-    p14(); p15()
+    if "old" in sys.argv: p12(); p13(); p14(); p15()
+    p17()

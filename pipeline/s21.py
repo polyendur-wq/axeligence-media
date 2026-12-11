@@ -5,7 +5,7 @@ from sam5 import *
 from s15 import table_scene, speech, chip
 from s17 import ill, intro, cta, form, two_people
 
-VOICE = "v21.raw"; TOTAL = 37.6
+VOICE = "v21.raw"; TOTAL = 38.8  # voice 37.28 s + 1.5 s hold (11 Dec: end audio was clipped on platforms)
 DARK = (22, 33, 58)
 
 def fade_in(S, lay, u):

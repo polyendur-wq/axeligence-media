@@ -7,7 +7,7 @@ from s17 import ill, intro, cta, form
 from s18 import chair
 from s21 import fade_in
 
-VOICE = "v22.raw"; TOTAL = 33.1
+VOICE = "v22.raw"; TOTAL = 34.2  # voice 32.72 s + 1.5 s hold
 DARK = (22, 33, 58)
 
 def bottle(d, cx, cy, s=1.0, label="Rx"):

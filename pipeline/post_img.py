@@ -85,7 +85,25 @@ def p17():
         badge(d, 125, yy + 50, True, 26); d.text((170, yy + 26), it, font=F("Bold", 40), fill=WHITE)
     img.convert("RGB").save("post-w07p17-failed-not-over.jpg", quality=92)
 
+def p18():
+    img, y = base("HONEST PEOPLE, READ THIS", ["\"Just tell", "the truth.\"", "Half true."], "Honest is the only way. Prepared helps too.", kbg=AMBER, kfg=INK)
+    d = ImageDraw.Draw(img)
+    for k, it in enumerate(["Sleep, eat, take your medication", "Ask what each question covers", "Mention it now, not \"too small\""]):
+        yy = y + k * 118
+        d.rounded_rectangle((70, yy, 1010, yy + 100), radius=24, fill=(23, 34, 60))
+        badge(d, 125, yy + 50, True, 26); d.text((170, yy + 26), it, font=F("Bold", 40), fill=WHITE)
+    img.convert("RGB").save("post-w08p18-truth-half.jpg", quality=92)
+
+def p19():
+    img, y = base("THE POLYGRAPH INTERVIEW", ["\"Say little.\"", "\"Say it all.\"", "Neither."], "What actually helps", kbg=BLUE)
+    d = ImageDraw.Draw(img)
+    for k, (ok, it) in enumerate([(False, "Saying as little as possible"), (False, "Your whole life story"), (True, "Each question, honestly and fully"), (True, "Not sure? Ask, don't guess")]):
+        yy = y + k * 110
+        d.rounded_rectangle((70, yy, 1010, yy + 94), radius=24, fill=(23, 34, 60))
+        badge(d, 125, yy + 47, ok, 26); d.text((170, yy + 24), it, font=F("Bold", 40), fill=WHITE if ok else MUTED)
+    img.convert("RGB").save("post-w08p19-interview.jpg", quality=92)
+
 if __name__ == "__main__":
     import sys
-    if "old" in sys.argv: p12(); p13(); p14(); p15()
-    p17()
+    if "old" in sys.argv: p12(); p13(); p14(); p15(); p17()
+    p18(); p19()

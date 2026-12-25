@@ -38,5 +38,8 @@ if __name__ == "__main__":
         cover("STEP BY STEP", ["INSIDE THE", "POLYGRAPH", "ROOM"], [2], "cover-20-step-by-step.jpg", fixed=130)
         cover("3 THINGS TO KNOW", ["AFTER A", "FAILED", "POLYGRAPH"], [1], "cover-21-failed-3things.jpg", fixed=130)
         cover("THE ONE MISTAKE", ["SKIPPING", "YOUR MEDS", "BEFORE IT?"], [2], "cover-22-medication-mistake.jpg", kbg=RED, fixed=122)
-    cover("MYTH OR FACT?", ["\"JUST TELL", "THE TRUTH,", "YOU'LL PASS\""], [2], "cover-23-truth-myth.jpg", kbg=AMBER, kfg=(26, 26, 32), fixed=118)
-    cover("WRONG OR RIGHT?", ["SAY LITTLE", "OR SAY IT", "ALL?"], [2], "cover-24-interview-wrongright.jpg", kbg=RED, fixed=124)
+    if "old" in sys.argv:
+        cover("MYTH OR FACT?", ["\"JUST TELL", "THE TRUTH,", "YOU'LL PASS\""], [2], "cover-23-truth-myth.jpg", kbg=AMBER, kfg=(26, 26, 32), fixed=118)
+        cover("WRONG OR RIGHT?", ["SAY LITTLE", "OR SAY IT", "ALL?"], [2], "cover-24-interview-wrongright.jpg", kbg=RED, fixed=124)
+    cover("THE ONE MISTAKE", ["\"I HAVE TO", "STAY TOTALLY", "CALM\""], [2], "cover-25-nerves-mistake.jpg", kbg=RED, fixed=118)
+    cover("3 THINGS TO KNOW", ["BEFORE", "ANY", "POLYGRAPH"], [2], "cover-26-any-polygraph-3things.jpg", fixed=130)

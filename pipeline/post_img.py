@@ -103,7 +103,29 @@ def p19():
         badge(d, 125, yy + 47, ok, 26); d.text((170, yy + 24), it, font=F("Bold", 40), fill=WHITE if ok else MUTED)
     img.convert("RGB").save("post-w08p19-interview.jpg", quality=92)
 
+def p20():
+    img, y = base("NERVOUS BEFORE A POLYGRAPH?", ["Nervous", "is normal."], "Examiners expect it. Here's what helps.", kbg=AMBER, kfg=INK)
+    d = ImageDraw.Draw(img)
+    for k, (ok, it) in enumerate([(False, "Forcing yourself calm"), (True, "Breathe normally, sit as asked"), (True, "Say you're nervous, in the interview"), (True, "Sleep, eat, take your medication")]):
+        yy = y + k * 110
+        d.rounded_rectangle((70, yy, 1010, yy + 94), radius=24, fill=(23, 34, 60))
+        badge(d, 125, yy + 47, ok, 26); d.text((170, yy + 24), it, font=F("Bold", 40), fill=WHITE if ok else MUTED)
+    img.convert("RGB").save("post-w09p20-nerves-normal.jpg", quality=92)
+
+def p21():
+    img, y = base("THE POLYGRAPH, IN TIME", ["Two to", "four hours."], "Many exams do. Most of it is talking.", kbg=BLUE)
+    d = ImageDraw.Draw(img)
+    yy = y + 30
+    d.text((70, yy), "Where the time goes", font=F("Bold", 40), fill=MUTED)
+    d.rounded_rectangle((70, yy + 70, 780, yy + 170), radius=20, fill=GREEN)
+    d.rounded_rectangle((795, yy + 70, 1010, yy + 170), radius=20, fill=ACCENT)
+    d.text((100, yy + 98), "The interview", font=F("ExtraBold", 46), fill=INK)
+    d.text((815, yy + 98), "Charts", font=F("ExtraBold", 46), fill=INK)
+    d.text((70, yy + 210), "Come rested, leave time after,", font=F("SemiBold", 40), fill=WHITE)
+    d.text((70, yy + 262), "and ask what each question covers.", font=F("SemiBold", 40), fill=WHITE)
+    img.convert("RGB").save("post-w09p21-two-to-four-hours.jpg", quality=92)
+
 if __name__ == "__main__":
     import sys
-    if "old" in sys.argv: p12(); p13(); p14(); p15(); p17()
-    p18(); p19()
+    if "old" in sys.argv: p12(); p13(); p14(); p15(); p17(); p18(); p19()
+    p20(); p21()
